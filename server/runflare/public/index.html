@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تماس با هوش مصنوعی هوشیار</title>
+<style>
+:root{--bg1:#0f1226;--bg2:#1b1f4a;--fg:#f3f4ff;--mut:#a9aed6;--acc:#7c6cff;--acc2:#38bdf8;--bad:#ff5d73;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;background:radial-gradient(1200px 700px at 50% -10%,var(--bg2),var(--bg1));color:var(--fg);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{padding:14px 16px 6px;text-align:center}
+h1{font-size:17px;margin:0;font-weight:700}
+.sub{font-size:12.5px;color:var(--mut);margin-top:4px}
+#setup{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px 16px}
+select{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;font-size:14px}
+select option{color:#111}
+main{flex:1;display:flex;flex-direction:column;align-items:center;min-height:0;overflow:hidden;padding:0 16px}
+#stage{position:relative;width:100%;max-width:520px;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:4px}
+#orb{position:relative;width:min(236px,28dvh);height:min(236px,28dvh);border-radius:50%;margin:10px auto 2px;overflow:hidden;background:#0b1030;box-shadow:0 0 64px var(--g1,rgba(124,108,255,.5)),inset 0 0 44px rgba(255,255,255,.08);transition:box-shadow .5s,width .3s,height .3s;flex:none}
+#orb{flex:none}
+#orb:before{content:"";position:absolute;inset:-45%;background:conic-gradient(from 0deg,var(--c1,#7c6cff),var(--c2,#38bdf8),var(--c3,#a855f7),var(--c1,#7c6cff));animation:ospin 8s linear infinite;filter:blur(20px);opacity:.92}
+#orb:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.38),transparent 46%)}
+#bars{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px}
+#bars i{width:10px;height:14px;border-radius:7px;background:rgba(255,255,255,.95);box-shadow:0 0 12px rgba(255,255,255,.7);transition:height .06s linear}
+@keyframes ospin{to{transform:rotate(360deg)}}
+.listening #orb{--c1:#38bdf8;--c2:#0ea5e9;--c3:#6366f1;--g1:rgba(56,189,248,.55)}
+.thinking #orb{--c1:#fbbf24;--c2:#fb923c;--c3:#f472b6;--g1:rgba(251,191,36,.5)}
+.thinking #orb:before{animation-duration:2.6s}
+.speaking #orb{--c1:#34d399;--c2:#22d3ee;--c3:#7c6cff;--g1:rgba(52,211,153,.55)}
+.speaking #orb:before{animation-duration:4s}
+.withcam #orb{width:min(110px,13dvh);height:min(110px,13dvh)}.withcam #bars i{width:7px}
+#stat{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+#dot{width:10px;height:10px;border-radius:50%;background:#64748b;flex:none}
+.listening #dot{background:#38bdf8}.thinking #dot{background:#fbbf24}.speaking #dot{background:#34d399}
+#status{font-size:13.5px;color:var(--mut);min-height:20px;text-align:center}
+#timer{direction:ltr;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+#cam{display:none;height:min(190px,21dvh);aspect-ratio:3/4;object-fit:cover;border-radius:18px;border:1px solid var(--line);background:#000;margin-top:6px}
+#cam.on{display:block}
+#log{width:100%;flex:1 1 0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px 2px}
+.m{max-width:86%;padding:9px 13px;border-radius:16px;font-size:14.5px;line-height:1.8;background:var(--card);border:1px solid var(--line);white-space:pre-wrap;word-break:break-word}
+.m.u{align-self:flex-start;background:rgba(124,108,255,.28)}
+.m.b{align-self:flex-end}
+footer{padding:12px 16px calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:14px;align-items:center}
+button.c{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);display:grid;place-items:center;cursor:pointer;transition:.15s}
+button.c svg{width:26px;height:26px;fill:currentColor}
+button.c.off{background:rgba(255,93,115,.25);border-color:rgba(255,93,115,.6)}
+button.c:disabled{opacity:.35}
+#go{width:72px;height:72px;background:linear-gradient(135deg,#34d399,#10b981);border:none}
+#go.end{background:linear-gradient(135deg,#ff6b81,var(--bad))}
+#tip{font-size:12px;color:var(--mut);text-align:center;padding:0 16px 4px}
+#err{color:#ffb4bf}
+</style>
+</head>
+<body>
+<header>
+  <h1>تماس صوتی و تصویری با هوشیار</h1>
+  <div class="sub">مثل یک تماس تلفنی حرف بزن؛ دوربین را هم روشن کن تا هوشیار ببیند.</div>
+</header>
+<div id="setup">
+  <select id="lang">
+    <option value="fa">فارسی</option><option value="en">English</option><option value="ar">العربية</option>
+    <option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="fr">Français</option>
+    <option value="es">Español</option><option value="ru">Русский</option>
+  </select>
+  <select id="voice"><option value="nova">زن · شاد</option><option value="shimmer">زن · آرام</option><option value="echo">مرد</option><option value="onyx">مرد · بم</option><option value="kidg">دختربچه</option><option value="kidb">پسربچه</option><option value="elder">پیرمرد</option><option value="granny">مادربزرگ</option><option value="fable">قصه‌گو</option><option value="cheer">پرانرژی</option></select>
+  <select id="eng"><option value="live">زنده · سریع (گوگل)</option><option value="pipe">پایدار</option></select>
+  <select id="qual"><option value="1">صدای طبیعی</option><option value="0">صدای سریع</option></select>
+</div>
+<main>
+  <div id="stage">
+    <video id="cam" playsinline muted></video>
+    <div id="orb"><div id="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div id="stat"><i id="dot"></i><div id="status">آمادهٔ تماس</div></div>
+    <div id="timer"></div>
+    <div id="log"></div>
+  </div>
+</main>
+<div id="tip">برای بهترین نتیجه از هدفون استفاده کن. · v40</div>
+<footer>
+  <button class="c" id="mute" disabled title="میکروفون"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>
+  <button class="c" id="go" title="شروع / پایان"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></button>
+  <button class="c" id="camBtn" disabled title="دوربین"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/></svg></button>
+  <button class="c" id="flip" disabled title="چرخاندن دوربین"><svg viewBox="0 0 24 24"><path d="M20 5h-3.2L15 3H9L7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm-8 13a5 5 0 0 1-4.9-4H5l3-3 3 3H8.9A3.2 3.2 0 0 0 12 16.2a3.2 3.2 0 0 0 1.9-.6l1.1 1.1A5 5 0 0 1 12 18zm4-3-3-3h2.1A3.2 3.2 0 0 0 12 9.8a3.2 3.2 0 0 0-1.9.6L9 9.3A5 5 0 0 1 12 8a5 5 0 0 1 4.9 4H19z"/></svg></button>
+</footer>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var dev="";
+try{var m=/d=([A-Za-z0-9-]{16,64})/.exec(location.hash||"");if(m){dev=m[1];localStorage.setItem("hid",dev);history.replaceState(null,"",location.pathname)}else dev=localStorage.getItem("hid")||""}catch(e){var mm=/d=([A-Za-z0-9-]{16,64})/.exec(location.hash||"");if(mm)dev=mm[1]}
+try{var sv=JSON.parse(localStorage.getItem("callopt")||"{}");if(sv.lang)$("lang").value=sv.lang;if(sv.voice&&sv.voice.length>1)$("voice").value=sv.voice;if(sv.qual)$("qual").value=sv.qual;if(sv.eng)$("eng").value=sv.eng}catch(e){}
+
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+var LOC={fa:"fa-IR",en:"en-US",ar:"ar-SA",tr:"tr-TR",de:"de-DE",fr:"fr-FR",es:"es-ES",ru:"ru-RU"};
+var LNAME={fa:"Persian (Farsi)",en:"English",ar:"Arabic",tr:"Turkish",de:"German",fr:"French",es:"Spanish",ru:"Russian"};
+var lastNetErr="",baseIdx=0,lastLen=0,ignoreUntil=0,lastTxt="",slow=false,bub=null,accTxt="",sync=true,revealed=false,silT=0,lastSnap=0,running=false,muted=false,busy=false,rec=null,hist=[],camStream=null,camOn=false,facing="user",t0=0,tick=null,gen=0;
+var actx=null,curSrc=null,q=[],playing=false;
+var MAXSEC=900;
+/* اول مستقیم با سرور اصلی (کلودفلر)، اگر نشد از طریق همین سرور رانفلر */
+var DIRECT="https://api.hooshyarchat.ir",useDirect=true;
+async function apiFetch(path,opt,ms){
+  var order=useDirect?[DIRECT,""]:["",DIRECT],errs=[],lastBad=null;
+  for(var i=0;i<order.length;i++){
+    var lab=order[i]?"مستقیم":"رانفلر",ac=new AbortController(),tm=setTimeout(function(){ac.abort()},ms||15000);
+    try{
+      var r=await fetch(order[i]+path,Object.assign({},opt,{signal:ac.signal}));clearTimeout(tm);
+      if(r.status<500){useDirect=(order[i]===DIRECT);return r}
+      errs.push(lab+": HTTP "+r.status);lastBad=r;
+    }catch(e){clearTimeout(tm);errs.push(lab+": "+((e&&e.name==="AbortError")?"کند":String((e&&e.message)||e)))}
+  }
+  var er=new Error(errs.join(" | "));er.resp=lastBad;throw er;
+}
+function dbg2(t){var e=$("dbg2");if(!e){e=document.createElement("div");e.id="dbg2";e.style.cssText="font-size:11px;opacity:.45;text-align:center;direction:ltr";var t0=$("timer");t0.parentNode.insertBefore(e,t0.nextSibling)}e.textContent=t}
+async function probe(){
+  var r={d:false,p:false};
+  function one(base){var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},4000);return fetch(base+"/v1/notice",{signal:ac.signal}).then(function(x){clearTimeout(tm);return x.ok},function(){clearTimeout(tm);return false})}
+  var x=await Promise.all([one(DIRECT),one("")]);r.d=x[0];r.p=x[1];
+  useDirect=r.d||!r.p;dbg2("route: "+(r.d?"direct✓":"direct✗")+" "+(r.p?"proxy✓":"proxy✗"));
+}
+
+function status(t,bad){var e=$("status");e.textContent=t;e.id="status";e.style.color=bad?"#ffb4bf":""}
+var curMode="";function mode(m){curMode=m||"";$("stage").className=curMode+(camOn?" withcam":"")}
+function line(c,t){var d=document.createElement("div");d.className="m "+c;d.textContent=t;$("log").appendChild(d);$("log").scrollTop=1e9;return d}
+function H(){return {"content-type":"application/json",authorization:"Bearer "+dev,"X-Feature":"chat"}}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function fmt(n){n=Math.max(0,n|0);return Math.floor(n/60)+":"+("0"+(n%60)).slice(-2)}
+function startTick(){t0=Date.now();clearInterval(tick);tick=setInterval(function(){var s=(Date.now()-t0)/1000;$("timer").textContent=fmt(s)+" / "+fmt(MAXSEC);if(s>=MAXSEC){status("زمان تماس تمام شد");end()}},500)}
+
+/* ---------- گوش دادن ---------- */
+function buildText(res,from){
+  var parts=[];
+  for(var i=from;i<res.length;i++){
+    var t=((res[i][0]&&res[i][0].transcript)||"").trim();if(!t)continue;
+    if(parts.length){var p=parts[parts.length-1];if(t.indexOf(p)===0){parts[parts.length-1]=t;continue}if(p.indexOf(t)===0||p.slice(-t.length)===t)continue}
+    parts.push(t);
+  }
+  return parts.join(" ");
+}
+function listen(){
+  if(!running||muted||rec)return;
+  if(!SR){status("این مرورگر تشخیص گفتار ندارد؛ از Chrome استفاده کن",true);return}
+  var r=new SR(),myGen=gen;rec=r;baseIdx=0;lastLen=0;lastTxt="";
+  r.lang=LOC[$("lang").value]||"fa-IR";r.interimResults=true;r.continuous=true;
+  r.onstart=function(){if(!busy){status("گوش می‌دهم… حرف بزن");mode("listening")}};
+  r.onresult=function(e){
+    lastLen=e.results.length;
+    if(busy||Date.now()<ignoreUntil){baseIdx=lastLen;return}   // صدای خود ربات را نشنو
+    var t=buildText(e.results,baseIdx);lastTxt=t;
+    if(t.length>1){status("می‌شنوم… "+t.slice(-40));clearTimeout(silT);silT=setTimeout(function(){fire(r,t)},1100)}
+  };
+  r.onerror=function(e){
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){status("اجازه‌ی میکروفون داده نشده",true);end();return}
+    if(e.error==="network"){status("برای تشخیص گفتار اینترنت لازم است",true)}
+  };
+  r.onend=function(){
+    clearTimeout(silT);if(rec===r)rec=null;
+    if(myGen!==gen||!running)return;
+    var t=lastTxt;lastTxt="";
+    if(!busy&&t.length>1){turn(t)}
+    else if(!busy)setTimeout(listen,150);
+  };
+  try{r.start()}catch(e){setTimeout(listen,600)}
+}
+function fire(r,t){if(busy||!running||rec!==r||t.length<2)return;baseIdx=lastLen;lastTxt="";turn(t)}
+function stopRec(){try{if(rec){rec.onend=null;rec.abort()}}catch(e){}rec=null}
+
+/* ---------- دوربین ---------- */
+function snap(){
+  try{
+    var v=$("cam");if(!camOn||!v.videoWidth)return null;
+    var c=document.createElement("canvas"),w=512,h=Math.round(w*v.videoHeight/v.videoWidth);
+    c.width=w;c.height=h;c.getContext("2d").drawImage(v,0,0,w,h);return c.toDataURL("image/jpeg",0.6);
+  }catch(e){return null}
+}
+async function startCam(){
+  try{
+    if(camStream)camStream.getTracks().forEach(function(t){t.stop()});
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:640}},audio:false});
+    var v=$("cam");v.srcObject=camStream;await v.play();v.className="on";v.style.transform=facing==="user"?"scaleX(-1)":"none";
+    camOn=true;mode(curMode);$("camBtn").classList.remove("off");$("flip").disabled=false;if(liveOn){clearInterval(frameTimer);frameTimer=setInterval(sendFrame,1000);sendFrame()}
+  }catch(e){status("دوربین باز نشد",true);camOn=false}
+}
+function stopCam(){camOn=false;clearInterval(frameTimer);mode(curMode);try{if(camStream)camStream.getTracks().forEach(function(t){t.stop()})}catch(e){}camStream=null;$("cam").className="";$("flip").disabled=true;$("camBtn").classList.add("off")}
+
+/* ---------- صدا (جمله‌به‌جمله) ---------- */
+function clean(t){return t.replace(/```[\s\S]*?(```|$)/g," ").replace(/https?:\/\/\S+/g," ").replace(/[*#`_>~|]/g," ").replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}]/gu," ").replace(/\s+/g," ").trim()}
+function dbg(src,fail){var e=$("dbg");if(!e){e=document.createElement("div");e.id="dbg";e.style.cssText="font-size:11px;opacity:.45;text-align:center;direction:ltr";var t=$("timer");t.parentNode.insertBefore(e,t.nextSibling)}e.textContent="voice: "+(src||"?")+(fail?" ("+fail+")":"")}
+function getBuf(ab){return new Promise(function(res,rej){var p=actx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)})}
+function ttsReq(t,hq,ms){
+  var t0=Date.now();
+  return apiFetch("/v1/tts",{method:"POST",headers:H(),body:JSON.stringify({text:t.slice(0,560),voice:$("voice").value,lang:$("lang").value,hq:hq,small:!hq})},ms)
+   .then(function(r){if(!r.ok)throw new Error("tts "+r.status);var sr=r.headers.get("x-voice-source"),fx=r.headers.get("x-voice-fx")||"";dbg(sr,r.headers.get("x-voice-fail"));
+      return r.arrayBuffer().then(getBuf).then(function(b){slow=(Date.now()-t0)>1800;return {b:b,fx:sr==="gemini"?"":fx}})});
+}
+/* صدای طبیعی اگر در ۷ ثانیه نرسید، خودکار با صدای سریع ادامه می‌دهد */
+function ttsBuf(t){
+  var hq=$("qual").value==="1";
+  return ttsReq(t,hq,hq?5500:12000).catch(function(e){if(!hq)throw e;return ttsReq(t,false,12000)}).catch(function(e){dbg("خطا",String((e&&e.message)||e).slice(0,60));throw e});
+}
+function reveal(end){revealed=true;if(bub)bub.textContent=accTxt.slice(0,end)}
+function enqueue(text,end){
+  var t=clean(text);if(t.length<2){reveal(end);return}
+  var p=ttsBuf(t).catch(function(){return {fallback:t}});
+  q.push({p:p,end:end});pump();
+}
+function playBuf(u){
+  return new Promise(function(res){
+    if(!u||u.fallback){
+      try{var ut=new SpeechSynthesisUtterance((u&&u.fallback)||"");ut.lang=LOC[$("lang").value]||"fa-IR";ut.onend=res;ut.onerror=res;speechSynthesis.speak(ut)}catch(e){res()}return;
+    }
+    try{
+      if(actx.state==="suspended")actx.resume();
+      var src=actx.createBufferSource();src.buffer=u.b;var f=parseFloat((u.fx||"").split(",")[0]);if(f>0)src.playbackRate.value=Math.max(0.85,Math.min(1.25,f));src.connect(an||actx.destination);curSrc=src;
+      src.onended=function(){if(curSrc===src)curSrc=null;res()};src.start(0);
+    }catch(e){res()}
+  });
+}
+async function pump(){
+  if(playing)return;playing=true;
+  while(q.length){
+    var it=q.shift();
+    try{var u=await it.p;reveal(it.end);mode("speaking");status("در حال جواب دادن…");await playBuf(u)}catch(e){}
+  }
+  playing=false;
+}
+async function drain(){while(q.length||playing)await sleep(100)}
+function flush(){q.length=0;try{if(curSrc){curSrc.onended=null;curSrc.stop()}}catch(e){}curSrc=null;try{speechSynthesis.cancel()}catch(e){}playing=false}
+
+/* ---------- یک نوبت گفتگو ---------- */
+function cutSentences(buf,final,first){
+  var out=[],i=0,start=0,min=first?8:40;
+  for(i=0;i<buf.length;i++){
+    var ch=buf[i];
+    if(".!?؟۔…\n".indexOf(ch)>=0){
+      var next=i+1>=buf.length;
+      if((!next||final)&&(next||/\s/.test(buf[i+1]))&&(i+1-start)>=min){out.push(buf.slice(start,i+1));start=i+1;first=false;min=40}
+    }
+  }
+  if(first&&buf.length-start>=70){
+    var k=Math.max(buf.lastIndexOf("،"),buf.lastIndexOf(","),buf.lastIndexOf(" "));
+    if(k>start+30){out.push(buf.slice(start,k+1));start=k+1}
+  }
+  if(final&&start<buf.length){out.push(buf.slice(start));start=buf.length}
+  return {out:out,rest:buf.slice(start)};
+}
+async function turn(text){
+  busy=true;mode("thinking");status("در حال فکر کردن…");
+  line("u",text);
+  var sys="You are Hooshyar (هوشیار), a warm, friendly voice assistant made by the Hooshyar development team; never name any underlying model or company. Speak and understand "+(LNAME[$("lang").value]||"Persian (Farsi)")+" unless the user clearly switches language. This is a spoken call: answer in one to three short natural sentences, no lists, no markdown, no emoji. If the camera image is attached, use it when relevant.";
+  var wantImg=/ببین|می‌بینی|میبینی|دوربین|عکس|تصویر|چی\s*(هست|است|پوشیده|دارم|دستمه)|این\s*چیه|اینو|اینجا|لباس|رنگ|چهره|صورت|شکل|نگاه|look|see|camera|picture|wearing|what is this/i.test(text)||(Date.now()-lastSnap>45000);
+  var img=wantImg?snap():null;if(img)lastSnap=Date.now();
+  var content=img?[{type:"text",text:text},{type:"image_url",image_url:{url:img}}]:text;
+  var msgs=[{role:"system",content:sys}].concat(hist.slice(-10),[{role:"user",content:content}]);
+  var bubble=null,acc="",pending="",first=true,myGen=gen,done=0;sync=true;revealed=false;accTxt="";bub=null;
+  var syncT=setTimeout(function(){if(!revealed){sync=false;if(bub)bub.textContent=accTxt}},5500);
+  try{
+    var body=JSON.stringify({model:"auto",messages:msgs,stream:true,temperature:0.7,max_tokens:500}),r=null;
+    for(var tr=0;tr<3;tr++){
+      try{r=await apiFetch("/v1/chat/completions",{method:"POST",headers:H(),body:body},20000)}catch(e){r=null;lastNetErr=String((e&&e.message)||e)}
+      if(r&&r.ok)break;
+      if(r&&r.status<500&&r.status!==429)break;
+      await sleep(1200);
+    }
+    if(!r)throw new Error("ارتباط با سرور قطع شد؛ دوباره حرف بزن"+(lastNetErr?" ("+lastNetErr.slice(0,90)+")":""));
+    if(!r.ok){var j=null;try{j=await r.json()}catch(e){}throw new Error((j&&j.error&&(j.error.message||j.error))||"سرویس لحظه‌ای شلوغ است؛ دوباره حرف بزن")}
+    var rd=r.body.getReader(),dec=new TextDecoder(),buf="";
+    for(;;){
+      var x=await rd.read();if(x.done)break;if(myGen!==gen)return;
+      buf+=dec.decode(x.value,{stream:true});var parts=buf.split("\n");buf=parts.pop();
+      for(var pi=0;pi<parts.length;pi++){
+        var l=parts[pi].trim();if(l.indexOf("data:")!==0)continue;var d=l.slice(5).trim();if(d==="[DONE]")continue;
+        try{var o=JSON.parse(d),dl=o.choices&&o.choices[0]&&o.choices[0].delta&&o.choices[0].delta.content;
+          if(dl){acc+=dl;pending+=dl;accTxt=acc;if(!bubble){bubble=line("b","…");bub=bubble}if(!sync)bubble.textContent=acc;$("log").scrollTop=1e9;
+            if(first&&!slow){var c=cutSentences(pending,false,true);if(c.out.length){first=false;c.out.forEach(function(t){done+=t.length;enqueue(t,done)});pending=c.rest}}}}catch(e){}
+      }
+    }
+    if(pending.trim())enqueue(pending,acc.length);else if(bub)reveal(acc.length);
+    if(!acc.trim())throw new Error("پاسخی دریافت نشد؛ دوباره حرف بزن");
+    hist.push({role:"user",content:text},{role:"assistant",content:acc});
+    await drain();
+    clearTimeout(syncT);if(bub)bub.textContent=acc;
+  }catch(e){
+    clearTimeout(syncT);if(bub)bub.textContent=acc||String(e.message||e).slice(0,160);
+    status(String(e.message||e).slice(0,160),true);
+    if(!bubble)line("b",String(e.message||e).slice(0,160));
+    await sleep(2200);
+  }
+  if(myGen!==gen)return;
+  busy=false;ignoreUntil=Date.now()+900;baseIdx=lastLen;lastTxt="";
+  if(running&&!muted){mode("listening");status("گوش می‌دهم… حرف بزن")}else mode("");
+  if(running&&!rec)listen();
+}
+
+
+/* ---------- موج زنده‌ی داخل گوی ---------- */
+var bars=[].slice.call(document.querySelectorAll("#bars i")),an=null,adata=null,phase=0;
+function setupAn(){if(an||!actx)return;try{an=actx.createAnalyser();an.fftSize=64;an.smoothingTimeConstant=0.72;an.connect(actx.destination);adata=new Uint8Array(an.frequencyBinCount)}catch(e){an=null}}
+function frame(){
+  phase+=0.085;var i,h,n=bars.length,big=!camOn;
+  if(curMode==="speaking"&&an){an.getByteFrequencyData(adata);for(i=0;i<n;i++){h=12+(adata[1+i*2]/255)*(big?120:70);bars[i].style.height=h+"px"}}
+  else if(curMode==="listening"){for(i=0;i<n;i++){h=14+(muted?0:(big?16:10)*(1+Math.sin(phase*1.7+i*0.9)));bars[i].style.height=h+"px"}}
+  else if(curMode==="thinking"){for(i=0;i<n;i++){h=14+Math.max(0,Math.sin(phase*2.2-i*0.7))*(big?44:26);bars[i].style.height=h+"px"}}
+  else{for(i=0;i<n;i++)bars[i].style.height="12px"}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- موتور زنده (Gemini Live: صدا به صدا؛ مثل تماس واقعی) ---------- */
+var ws=null,liveOn=false,liveFailed=false,capCtx=null,micStream=null,capNode=null,capSrc=null,frameTimer=null,nextT=0,lplaying=[],lastIn=0,turnAudio=false,liveWatch=null,curU=null,curB=null,newTurn=true,accL=[],accN=0,maxSec=0;
+var LIVE_WAIT=window.__LIVE_WAIT||9000;
+var cv=document.createElement("canvas");
+function b64ToBytes(b){var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+function lStopPlayback(){lplaying.forEach(function(x){try{x.stop()}catch(e){}});lplaying=[];nextT=0}
+function lPlay(b64){
+  if(!actx)return;
+  var u=b64ToBytes(b64),n=u.length>>1;if(!n)return;
+  var dv=new DataView(u.buffer),buf=actx.createBuffer(1,n,24000),ch=buf.getChannelData(0);
+  for(var i=0;i<n;i++)ch[i]=dv.getInt16(i*2,true)/32768;
+  var x=actx.createBufferSource();x.buffer=buf;x.connect(an||actx.destination);
+  var now=actx.currentTime;if(nextT<now+0.05)nextT=now+0.05;
+  x.start(nextT);nextT+=buf.duration;lplaying.push(x);
+  x.onended=function(){var k=lplaying.indexOf(x);if(k>=0)lplaying.splice(k,1);if(!lplaying.length&&liveOn){mode("listening");status("گوش می‌دهم… حرف بزن")}};
+  mode("speaking");status("در حال جواب دادن…");turnAudio=true;
+}
+var WORKLET="class P extends AudioWorkletProcessor{process(i){var c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('cap',P);";
+function onSamples(f32){
+  if(!ws||ws.readyState!==1||muted)return;
+  accL.push(f32);accN+=f32.length;
+  var rate=capCtx.sampleRate;if(accN<rate*0.1)return;
+  var all=new Float32Array(accN),o=0;accL.forEach(function(a){all.set(a,o);o+=a.length});accL=[];accN=0;
+  var out;
+  if(rate===16000)out=all;else{var r=rate/16000,len=Math.floor(all.length/r);out=new Float32Array(len);for(var i=0;i<len;i++){var p=i*r,k=Math.floor(p),fr=p-k,a=all[k],b=all[Math.min(k+1,all.length-1)];out[i]=a+(b-a)*fr}}
+  var pcm=new Int16Array(out.length);for(var j=0;j<out.length;j++){var v=Math.max(-1,Math.min(1,out[j]));pcm[j]=v<0?v*32768:v*32767}
+  var u=new Uint8Array(pcm.buffer),bin="";for(var x=0;x<u.length;x++)bin+=String.fromCharCode(u[x]);
+  try{ws.send("a:"+btoa(bin))}catch(e){}
+}
+async function startMic(){
+  micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+  var AC=window.AudioContext||window.webkitAudioContext;
+  try{capCtx=new AC({sampleRate:16000})}catch(e){capCtx=new AC()}
+  capSrc=capCtx.createMediaStreamSource(micStream);
+  if(capCtx.audioWorklet){
+    var url=URL.createObjectURL(new Blob([WORKLET],{type:"text/javascript"}));
+    await capCtx.audioWorklet.addModule(url);
+    capNode=new AudioWorkletNode(capCtx,"cap");capNode.port.onmessage=function(e){onSamples(e.data)};
+    capSrc.connect(capNode);var z=capCtx.createGain();z.gain.value=0;capNode.connect(z);z.connect(capCtx.destination);
+  }else{
+    capNode=capCtx.createScriptProcessor(2048,1,1);capNode.onaudioprocess=function(e){onSamples(new Float32Array(e.inputBuffer.getChannelData(0)))};
+    capSrc.connect(capNode);capNode.connect(capCtx.destination);
+  }
+}
+function sendFrame(){
+  var v=$("cam");if(!camOn||!ws||ws.readyState!==1||!v.videoWidth)return;
+  var w=512,h=Math.round(512*v.videoHeight/v.videoWidth);cv.width=w;cv.height=h;
+  cv.getContext("2d").drawImage(v,0,0,w,h);
+  var d=cv.toDataURL("image/jpeg",0.6).split(",")[1];
+  if(d&&d.length<280000)try{ws.send("v:"+d)}catch(e){}
+}
+function lMaleVoice(){return ["echo","onyx","kidb","elder","fable"].indexOf($("voice").value)>=0?1:0}
+function onLiveMsg(ev){
+  if(typeof ev.data!=="string")return;
+  var j;try{j=JSON.parse(ev.data)}catch(e){return}
+  switch(j.t){
+    case "a":lPlay(j.d);break;
+    case "in":if(!j.x)break;lastIn=Date.now();turnAudio=false;if(newTurn||!curU){curU=line("u","");newTurn=false;curB=null}curU.textContent+=j.x;$("log").scrollTop=1e9;break;
+    case "out":if(!j.x)break;if(!curB){curB=line("b","")}curB.textContent+=j.x;$("log").scrollTop=1e9;break;
+    case "turn":newTurn=true;curU=null;curB=null;lastIn=0;break;
+    case "int":lStopPlayback();mode("listening");curB=null;break;
+    case "limit":status("زمان این تماس تمام شد. می‌توانی دوباره شروع کنی.");end();break;
+    case "bye":status("تماس پایان یافت.");end();break;
+    case "err":liveFallback("خطای اتصال زنده: "+String(j.x||"").slice(0,80));break;
+  }
+}
+function openWs(url,ms){
+  return new Promise(function(res){
+    var w=null,done=false,t=setTimeout(function(){fin(false)},ms);
+    function fin(ok){if(done)return;done=true;clearTimeout(t);if(!ok){try{w&&w.close()}catch(e){}}else ws=w;res(ok)}
+    try{w=new WebSocket(url)}catch(e){return fin(false)}
+    w.onmessage=function(ev){
+      if(done){onLiveMsg(ev);return}
+      var j;try{j=JSON.parse(ev.data)}catch(e){return}
+      if(j.t==="ready"){maxSec=j.max||0;fin(true)}else if(j.t==="err"){fin(false)}
+    };
+    w.onerror=function(){fin(false)};
+    w.onclose=function(){if(!done)fin(false);else if(ws===w&&liveOn)liveFallback("اتصال زنده قطع شد")};
+  });
+}
+function stopLive(){
+  liveOn=false;clearInterval(liveWatch);clearInterval(frameTimer);
+  var w=ws;ws=null;try{if(w){w.onclose=null;if(w.readyState<2)w.close()}}catch(e){}
+  lStopPlayback();
+  try{if(capNode)capNode.disconnect()}catch(e){}try{if(capSrc)capSrc.disconnect()}catch(e){}
+  if(micStream)micStream.getTracks().forEach(function(t){t.stop()});micStream=null;
+  try{if(capCtx)capCtx.close()}catch(e){}capCtx=null;accL=[];accN=0;curU=curB=null;newTurn=true;lastIn=0;
+}
+async function liveStart(){
+  try{await startMic()}catch(e){stopLive();status("اجازه‌ی میکروفون داده نشد",true);return "perm"}
+  var q="?d="+encodeURIComponent(dev)+"&lang="+$("lang").value+"&male="+lMaleVoice();
+  var direct="wss://api.hooshyarchat.ir/v1/live"+q,proxy=(location.protocol==="https:"?"wss":"ws")+"://"+location.host+"/ws"+q;
+  var urls=useDirect?[direct,proxy]:[proxy,direct],ok=false;
+  for(var i=0;i<urls.length&&!ok;i++){status(i?"در حال اتصال از مسیر دوم…":"در حال اتصال…");ok=await openWs(urls[i],7000);if(ok)dbg2("engine: live ("+(urls[i]===direct?"direct":"proxy")+")")}
+  if(!ok){stopLive();return false}
+  liveOn=true;status("گوش می‌دهم… حرف بزن");mode("listening");startTick();
+  if(muted&&micStream)micStream.getAudioTracks().forEach(function(t){t.enabled=false});
+  clearInterval(liveWatch);liveWatch=setInterval(function(){
+    if(liveOn&&lastIn&&!turnAudio&&Date.now()-lastIn>LIVE_WAIT)liveFallback("جواب زنده نرسید");
+  },1000);
+  if(camOn){clearInterval(frameTimer);frameTimer=setInterval(sendFrame,1000);sendFrame()}
+  return true;
+}
+function liveFallback(msg){
+  if(!running||!liveOn&&liveFailed)return;
+  liveFailed=true;stopLive();
+  status(msg+" · رفتن به حالت پایدار");dbg2("engine: pipe (fallback)");
+  pipeStart();
+}
+
+/* ---------- شروع و پایان ---------- */
+function pipeStart(){
+  if(!SR){status("این مرورگر تشخیص گفتار ندارد؛ از Chrome استفاده کن",true);end();return}
+  busy=false;hist=[];baseIdx=0;lastLen=0;lastTxt="";startTick();listen();
+}
+async function start(){
+  if(!dev){status("شناسهٔ دستگاه نامعتبر است؛ این صفحه را از داخل اپ باز کن.",true);return}
+  try{var AC=window.AudioContext||window.webkitAudioContext;if(!actx)actx=new AC();await actx.resume();setupAn()}catch(e){status("پخش صدا در این مرورگر ممکن نیست",true);return}   // باز کردن قفل پخش صدا با لمس کاربر
+  try{localStorage.setItem("callopt",JSON.stringify({lang:$("lang").value,voice:$("voice").value,qual:$("qual").value,eng:$("eng").value}))}catch(e){}
+  gen++;running=true;busy=false;liveFailed=false;$("log").textContent="";
+  $("go").classList.add("end");$("mute").disabled=false;$("camBtn").disabled=false;
+  ["lang","voice","qual","eng"].forEach(function(i){$(i).disabled=true});
+  probe();
+  if($("eng").value==="live"){
+    var r=await liveStart();
+    if(!running)return;
+    if(r==="perm"){end();return}
+    if(r===true)return;
+    status("اتصال زنده نشد؛ حالت پایدار");dbg2("engine: pipe (fallback)");
+  }else{
+    try{var ms=await navigator.mediaDevices.getUserMedia({audio:true});ms.getTracks().forEach(function(t){t.stop()})}catch(e){status("اجازه‌ی میکروفون داده نشد",true);end();return}
+    dbg2("engine: pipe");
+  }
+  pipeStart();
+}
+function end(){
+  gen++;running=false;busy=false;stopLive();stopRec();flush();stopCam();clearInterval(tick);
+  $("go").classList.remove("end");$("mute").disabled=true;$("camBtn").disabled=true;$("flip").disabled=true;
+  ["lang","voice","qual","eng"].forEach(function(i){$(i).disabled=false});
+  mode("");if($("status").textContent.indexOf("اجازه")<0&&$("status").textContent.indexOf("زمان")<0)status("تماس تمام شد. برای شروع دوباره دکمه سبز را بزن");
+}
+$("go").onclick=function(){running?end():start()};
+$("mute").onclick=function(){muted=!muted;$("mute").classList.toggle("off",muted);
+  if(liveOn){if(micStream)micStream.getAudioTracks().forEach(function(t){t.enabled=!muted});status(muted?"میکروفون بی‌صدا است":"گوش می‌دهم… حرف بزن");return}
+  if(muted){stopRec();status("میکروفون بی‌صدا است")}else if(!busy)listen()};
+$("camBtn").onclick=function(){camOn?stopCam():startCam()};
+$("flip").onclick=function(){facing=facing==="user"?"environment":"user";if(camOn)startCam()};
+window.addEventListener("pagehide",function(){if(running)end()});
+probe();
+})();
+</script>
+</body>
+</html>
